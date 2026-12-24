@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Engineering portfolio</title>
-<meta name="claude:search" content="Student engineering portfolio of electronics, mechanical design and test projects: a single-supply ECG acquisition system, a hand-cranked peristaltic pump, a myoelectric prosthetic hand in early design, a hydration wearable and materials testing. Each project shows photos, measured results and limitations. Blue graph-paper styling, with a real recorded ECG trace in white at the top.">
+<meta name="claude:search" content="Student engineering portfolio of electronics, mechanical design and test projects: a single-supply ECG acquisition system, a hand-cranked peristaltic pump, a myoelectric prosthetic hand with its first muscle-signal channel simulated, a hydration wearable and materials testing. Each project shows photos, measured results and limitations. Blue graph-paper styling, with a real recorded ECG trace in white at the top.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0a1426);--ink:light-dark(#0e1b33,#e8f0fc);--soft:light-dark(#465672,#a9bbd8);--paper:light-dark(#dfebfc,#12244a);--grid:light-dark(#bfd6f7,#1f3868);--acc:light-dark(#0f55c4,#7fb5ff);--line:light-dark(#cfdcf0,#25395f)}
@@ -79,16 +79,35 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,t
 <div><h3>What is still unproven</h3><p>Gears, fits and assembly all worked, but we ran out of time for full pumping tests at the point of the report. Flow rate, leakage and backflow were not verified.</p></div>
 </div></div></section>
 
-<style>.plan{counter-reset:p;list-style:none;padding:0;margin:26px 0 0;max-width:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 22px}.plan li{border-top:4px solid var(--grid);padding-top:12px;font-size:15.5px}.plan li.now{border-color:var(--acc)}.plan b{display:block;font-size:17px}.plan span{display:block;font-size:14px;color:var(--soft);margin-bottom:6px}.now span{color:var(--acc);font-weight:600}@media(max-width:760px){.plan{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 22px}}</style>
+<style>.plan{counter-reset:p;list-style:none;padding:0;margin:26px 0 0;max-width:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 22px}.plan li{border-top:4px solid var(--grid);padding-top:12px;font-size:15.5px}.plan li.now{border-color:var(--acc)}.plan b{display:block;font-size:17px}.plan span{display:block;font-size:14px;color:var(--soft);margin-bottom:6px}.now span{color:var(--acc);font-weight:600}.plan li.done{border-color:var(--ink)}.done span{color:var(--ink);font-weight:600}.sub{margin-top:34px}.sub+.chain{margin-top:10px}.note{font-size:14px;color:var(--soft);margin-top:9px}.wide{margin-top:clamp(28px,4vw,48px)}@media(max-width:760px){.plan{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 22px}}</style>
 <section class="band" id="hand"><div class="in">
 <h2>Myoelectric prosthetic hand</h2>
-<p class="meta">Independent project, started December 2026. Early design stage: nothing below is built yet.</p>
+<p class="meta">Independent project, started December 2026. One channel is designed and simulated. Nothing is built yet.</p>
 <p>The aim is a low-cost hand controlled by muscle signals from the forearm. In the long term, sensors in the fingertips would drive a vibration on the user’s skin, so they can feel how hard they are gripping. It builds directly on the ECG work, as both start with a tiny signal on a noisy body.</p>
+<p>The first job is reading the muscle. An EMG at the skin runs from tens of microvolts to a few millivolts, so it is easily buried by mains hum and movement. I designed one channel to run on 3.3 V, worked out each stage by hand and checked it in LTspice before buying any parts.</p>
 <ol class="plan">
-<li class="now"><span>Now</span><b>Signal front end</b>Two-channel surface EMG on a 3.3 V supply, using an AD623 and MCP6004. 20 to 450 Hz band, gain of about 300. LTspice simulation comes first.</li>
-<li><span>Next</span><b>Breadboard and test</b>Bench testing at the UCL Institute of Making, then expansion to four channels.</li>
-<li><span>Planned</span><b>Recognise gestures</b>ESP32-S3 sampling at about 2 kHz per channel, with an on-device classifier.</li>
-<li><span>Planned</span><b>Build the hand</b>A custom PCB inside an adapted open-source hand, with fingertip force sensing.</li></ol>
+<li class="done"><span>Done</span><b>Simulate one channel</b>Each stage calculated first, then checked in LTspice before adding the next.</li>
+<li class="now"><span>Now</span><b>Breadboard and test</b>Build one channel, test it at the UCL Institute of Making, then record from my own forearm.</li>
+<li><span>Next</span><b>Two channels and a servo</b>One muscle group to close and one to open, moving a single printed finger.</li>
+<li><span>Planned</span><b>PCB and full hand</b>Four channels to add wrist rotation, then more for individual fingers. An on-device classifier and fingertip force sensing.</li></ol>
+<h3 class="sub">The signal chain</h3>
+<ol class="chain">
+<li><b>Protect</b>100 kΩ in each electrode lead</li><li><b>Amplify ×5.5</b>AD623 instrumentation amplifier</li><li><b>High-pass</b>Sallen-Key, 23 Hz, removes offset and movement</li><li><b>Amplify ×48</b>Non-inverting MCP6004 stage</li><li><b>Low-pass</b>Sallen-Key, 468 Hz</li><li><b>Digitise</b>ESP32-S3 at 2 kHz, code not written yet</li></ol>
+<div class="two">
+<div><h3>Simulated against design</h3>
+<table><thead><tr><th>Quantity</th><th>Target</th><th>Simulated</th></tr></thead><tbody>
+<tr><td>Gain at 100 Hz</td><td>≈300</td><td>267</td></tr><tr><td>Passband</td><td>20 to 450 Hz</td><td>23 to 468 Hz</td></tr><tr><td>Largest input without clipping</td><td>5 mV</td><td>5 mV</td></tr><tr><td>Output shift with ±200 mV electrode offset</td><td>None</td><td>None</td></tr><tr><td>Output ripple from 100 mV supply ripple</td><td>Low</td><td>1.4 mV</td></tr></tbody></table>
+<p class="note">The gain came out below 300 because I stuck to standard resistor values.</p></div>
+<figure><img src="img/emg-response.png" width="1300" height="775" alt="Gain against frequency for 50 simulated builds: flat at 267 across the 20 to 450 Hz EMG band and falling away on both sides"><figcaption>Frequency response of 50 simulated builds with random component tolerances. The lower corner moved between 20.5 and 25.3 Hz, and the upper between 427 and 508&nbsp;Hz.</figcaption></figure>
+<figure><img src="img/emg-clipping.png" width="1300" height="990" alt="Two simulated outputs: before the fix the signal is flattened at 0 V, after the fix it fits between 0 and 3.3 V"><figcaption>A 5 mV burst with the worst op amp offset in the datasheet. Without the capacitor, the bottom of the signal is cut off. Redrawn from my LTspice plots.</figcaption></figure>
+<div><h3>What I changed along the way</h3><ul>
+<li><strong>The gain stage was amplifying its own error.</strong> The op amps’ offset was multiplied by 48 along with the signal. In the worst case the resting level dropped from 1.65 V to 1.22 V and the signal clipped. A 100 µF capacitor in series with the gain resistor brought it back to 1.64 V.</li>
+<li><strong>Too much gain at the start.</strong> A 200 mV electrode offset would have saturated the ×10 first stage I had planned. I dropped it to ×5.5 and held the body at 0.825 V, the middle of the AD623’s input range.</li>
+<li><strong>Supply ripple got through.</strong> 100 mV of ripple on the supply gave 50 mV at the output, because the reference is a divider straight off the supply. Two 10 µF capacitors cut it to 1.4 mV.</li>
+<li><strong>One op amp chip was enough.</strong> The first layout used two. Once the protection resistors were in, the body bias buffer did nothing useful, so I took it out.</li></ul></div>
+</div>
+<figure class="wide"><a href="img/emg-schematic.png"><img src="img/emg-schematic.png" width="2400" height="1280" alt="Circuit schematic for one channel: electrodes, AD623 in-amp, high-pass filter, gain stage and low-pass filter to the ESP32-S3, with the body bias, signal reference and supply below"></a><figcaption>Full schematic for one channel, using one AD623 and one MCP6004. Drawn with Claude, with all 22 connections checked by script. Select it to enlarge.</figcaption></figure>
+<div class="gap"><h3>What is still unproven</h3><p>All of it, on real hardware. I tested with a 100 Hz sine and a simplified op amp model, not a real muscle signal. Mains hum is the biggest unknown. With uneven skin contacts it reached 33 mV peak to peak at the output, so I expect skin preparation to matter. The protection resistors and the single-chip version were only checked in ngspice, not LTspice.</p></div>
 </div></section>
 
 <style>.more{border-top:1px solid var(--line)}article+article{margin-top:clamp(36px,5vw,60px);padding-top:clamp(28px,4vw,44px);border-top:1px solid var(--line)}article h3{font-size:25px}.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 clamp(22px,3vw,40px);margin-top:clamp(36px,5vw,60px);border-top:1px solid var(--line);padding-top:clamp(28px,4vw,44px)}.tri article{margin:0;padding:0;border:0}.tri h3{font-size:21px}@media(max-width:860px){.tri{grid-template-columns:minmax(0,1fr);gap:34px}}.btn{display:inline-block;background:var(--acc);color:var(--bg);font-weight:600;padding:12px 18px;border-radius:4px;text-decoration:none}</style>
